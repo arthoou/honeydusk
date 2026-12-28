@@ -114,8 +114,8 @@ your graphics card.
 
 <p align="center"><img src="docs/art/head-install.png" width="760" alt="Installing"></p>
 
-1. Download the jar for your version of the game. `honeydusk-1.2.0.jar` is for 26.4 and 26.4.1, the others have the
-   version in their name, as in `honeydusk-1.2.0+mc26.3.jar`.
+1. Download the jar for your version of the game. `honeydusk-1.2.1.jar` is for 26.4 and 26.4.1, the others have the
+   version in their name, as in `honeydusk-1.2.1+mc26.3.jar`.
 2. Put it into the `mods` folder. The same file works on Fabric and on NeoForge.
 3. Open Options → Video Settings. That is Honeydusk's menu now.
 

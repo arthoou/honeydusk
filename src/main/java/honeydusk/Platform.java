@@ -6,9 +6,24 @@ public final class Platform {
     public static final boolean TERRAIN_RENDERER = !SODIUM && present("honeydusk/render/TerrainBatches.class");
     // Fabric API has a renderer of its own for the blocks of the land
     public static final boolean INDIGO = present("net/fabricmc/fabric/impl/client/indigo/renderer/render/AltModelBlockRendererImpl.class");
-    public static final boolean NEOFORGE = present("net/neoforged/fml/common/Mod.class");
+    public static final boolean NEOFORGE = neoForgeRunning();
     // it shows on the hunger bar what the food in hand gives
     public static final boolean APPLE_SKIN = present("squeek/appleskin/ModConfig.class");
+
+    private static boolean neoForgeRunning() {
+        try {
+            Class<?> loader = Class.forName("net.neoforged.fml.loading.FMLLoader", false, Platform.class.getClassLoader());
+            java.lang.reflect.Method current;
+            try {
+                current = loader.getMethod("getCurrentOrNull");
+            } catch (NoSuchMethodException olderLoader) {
+                current = loader.getMethod("getCurrent");
+            }
+            return current.invoke(null) != null;
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException unavailable) {
+            return false;
+        }
+    }
 
     private static boolean present(String file) { return Platform.class.getClassLoader().getResource(file) != null; }
 }
