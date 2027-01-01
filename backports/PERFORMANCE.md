@@ -65,6 +65,31 @@ Visuals: each optimization was checked frame against frame in the same scene (mo
 of the world each time. The only differences are the ones that move with time: grass and leaves in the wind, drifting
 clouds, a spinning item. They are smaller than between two runs of the same build.
 
+## 1.20.1 (Fabric jar; Forge shares the same code)
+
+Same method and spot, in a world made with the same seed as the other test worlds (`7076202507820610409`). 1.20.1 has
+no AFK frame cap, so nothing had to be turned off.
+
+| Preset   | 1.20.1 + port | vs vanilla 1.20.1 |
+|----------|------:|------:|
+| Vanilla  | 270.8 | —          |
+| Speed    | 447.8 | **+65.4%** |
+| Balanced | 433.4 | **+60.1%** |
+| Pretty   | 376.1 | **+38.9%** |
+| Cinema   | 261.3 | −3.5%      |
+
+The three runs, in frames per second: vanilla 267.1, 278.4, 266.9; Speed 436.9, 461.2, 445.4; Balanced 438.8, 429.2,
+432.4; Pretty 366.4, 384.1, 377.9; Cinema 265.9, 259.8, 258.2.
+
+1.20.1 gets the same work as 1.21.1: the shared terrain buffers, the streaming ring for immediate draws, one fence per
+frame and no driver queries in buffer writes. 1.20.1 draws the land a layer at a time from a buffer per section, as
+1.21.1 does, so the gain is of the same kind, and a little larger because vanilla 1.20.1 has less in each frame to
+begin with.
+
+Creature poses kept between frames: 1.20.1 puts the view's turn into the pose of each creature, where 1.21 keeps it in
+the model view. A kept pose is stored without the turn and given the turn of the frame it is drawn in, so turning the
+camera or switching to third person (F5) never shows a creature in last frame's place.
+
 ## 1.21.11 visuals
 
 Visuals: compared side by side with the original 26.2 in the same world and spot. With Honeydusk off they are identical

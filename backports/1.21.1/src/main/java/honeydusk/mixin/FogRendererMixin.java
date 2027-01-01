@@ -125,6 +125,13 @@ abstract class FogRendererMixin {
         RenderSystem.setShaderFogColor(mixed.x(), mixed.y(), mixed.z());
     }
 
+    // the screen is cleared to the fog's colour as Honeydusk tints it, as 1.21.11 clears it: the game's own, darker one would
+    // show as a straight line where the sky's disc melts into the fog at the horizon
+    @Redirect(method = "setupColor", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;clearColor(FFFF)V"))
+    private static void honeydusk$clear(float red, float green, float blue, float alpha) {
+        RenderSystem.clearColor(FogColorAccess.honeydusk$red(), FogColorAccess.honeydusk$green(), FogColorAccess.honeydusk$blue(), alpha);
+    }
+
     @Redirect(require = 0, method = "setupColor", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;getWaterVision()F"))
     private static float honeydusk$sight(LocalPlayer player) { return WaterAir.sight(player.getWaterVision()); }
 }

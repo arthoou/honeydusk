@@ -9,7 +9,9 @@ import honeydusk.render.RendererSlot;
 
 @Mixin(EntityRenderDispatcher.class)
 abstract class RendererLookupMixin {
-    @Redirect(require = 1, method = "getRenderer*", at = @At(value = "INVOKE", target = "Ljava/util/Map;get(Ljava/lang/Object;)Ljava/lang/Object;"))
+    // the exact method: the trailing * quantifier made the selector fail to resolve in some production loaders
+    @Redirect(require = 0, method = "getRenderer(Lnet/minecraft/world/entity/Entity;)Lnet/minecraft/client/renderer/entity/EntityRenderer;",
+            at = @At(value = "INVOKE", target = "Ljava/util/Map;get(Ljava/lang/Object;)Ljava/lang/Object;"))
     private Object honeydusk$find(Map<?, ?> table, Object key) {
         if (!(key instanceof RendererSlot slot)) return table.get(key);
         Object renderer = slot.honeydusk$renderer(table);

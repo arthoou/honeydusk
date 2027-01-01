@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "refmap": "honeydusk.refmap.json",
+  "package": "honeydusk.mixin.forge",
+  "plugin": "honeydusk.Mixins",
+  "compatibilityLevel": "JAVA_17",
+  "client": [
+    "BlockColorsForgeMixin",
+    "FluidRendererForgeMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

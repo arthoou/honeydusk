@@ -148,7 +148,8 @@ abstract class SkyRendererMixin {
     // the sun and the moon: the night's lights are made ready before them and drawn once the stars are out
     @Redirect(method = "renderSky", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/BufferUploader;drawWithShader(Lcom/mojang/blaze3d/vertex/MeshData;)V", ordinal = 1))
     private void honeydusk$sun(MeshData sun) {
-        if (honeydusk$asked) NightLights.place();
+        // 1.21.1 turns the sun and the moon in their own vertices, not in the model view: the night's lights take the view's turn here
+        if (honeydusk$asked) honeydusk$turned(NightLights::place);
         if (SkySight.unseen()) sun.close();
         else BufferUploader.drawWithShader(sun);
     }
@@ -176,7 +177,10 @@ abstract class SkyRendererMixin {
     @Inject(method = "renderEndSky", at = @At("HEAD"), cancellable = true)
     private void honeydusk$endSky(PoseStack pose, CallbackInfo info) {
         SkyDome.prepare();
-        if (!EndSky.ready()) return;
+        // the End's sky takes the model view it is drawn in, with the view's turn in it
+        boolean[] ready = {false};
+        honeydusk$turned(() -> ready[0] = EndSky.ready());
+        if (!ready[0]) return;
         honeydusk$turned(() -> {
             try (var pass = honeydusk$pass("Honeydusk End sky")) {
                 EndSky.render(pass);

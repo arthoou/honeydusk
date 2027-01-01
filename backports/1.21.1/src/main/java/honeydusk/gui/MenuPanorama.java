@@ -20,7 +20,22 @@ public final class MenuPanorama {
 
     private MenuPanorama() {}
 
-    public static boolean on() { return HoneyduskOptions.menuPanorama() && !unreadable; }
+    public static boolean on() { return HoneyduskOptions.menuPanorama() && !unreadable && !packPanorama(); }
+
+    // a resource pack that brings a panorama of its own keeps it on the menus: Honeydusk's views stand in only for the game's
+    private static boolean packOwn;
+    private static long packLooked;
+    private static boolean packKnown;
+
+    private static boolean packPanorama() {
+        long time = Util.getMillis();
+        if (packKnown && time - packLooked < 1000L) return packOwn;
+        packKnown = true;
+        packLooked = time;
+        var resources = net.minecraft.client.Minecraft.getInstance().getResourceManager();
+        packOwn = resources.getResource(ResourceLocation.withDefaultNamespace("textures/gui/title/background/panorama_0.png")).map(found -> !"vanilla".equals(found.sourcePackId())).orElse(false);
+        return packOwn;
+    }
 
     private static int[][] read() {
         try {

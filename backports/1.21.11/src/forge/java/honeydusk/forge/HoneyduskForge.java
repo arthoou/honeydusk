@@ -13,8 +13,13 @@ public final class HoneyduskForge {
         if (FMLEnvironment.dist != Dist.CLIENT) return;
         Honeydusk.start(FMLPaths.CONFIGDIR.get());
         // Forge keeps the tints of the blocks in a map of its own
-        honeydusk.compat.Tints.lookup = state -> ((honeydusk.mixin.forge.BlockColorsForgeMixin) net.minecraft.client.Minecraft.getInstance().getBlockColors())
-                .honeydusk$byHolder().get(state.getBlock().builtInRegistryHolder()) != null;
+        honeydusk.compat.Tints.lookup = state -> {
+            var colors = (honeydusk.mixin.forge.BlockColorsForgeMixin) net.minecraft.client.Minecraft.getInstance().getBlockColors();
+            var byHolder = colors.honeydusk$byHolder();
+            // Forge registers these under its own registry delegate, which is not the built-in holder
+            return byHolder.containsKey(net.minecraftforge.registries.ForgeRegistries.BLOCKS.getDelegateOrThrow(state.getBlock()))
+                    || byHolder.containsKey(state.getBlock().builtInRegistryHolder());
+        };
         honeydusk.compat.Audit.start();
     }
 }

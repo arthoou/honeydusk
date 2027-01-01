@@ -1,0 +1,75 @@
+package honeydusk.render;
+
+import com.mojang.blaze3d.vertex.VertexFormat.IndexType;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import honeydusk.gpu.GpuBuffer;
+import honeydusk.gpu.GpuBufferSlice;
+import honeydusk.gpu.RenderPipeline;
+import honeydusk.gpu.RenderPass;
+import com.mojang.blaze3d.systems.RenderSystem;
+import honeydusk.gpu.FilterMode;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import honeydusk.compat.ChunkSectionLayer;
+import honeydusk.compat.ChunkSectionsToRender;
+import net.minecraft.client.renderer.chunk.ChunkRenderDispatcher;
+import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.renderer.texture.TextureManager;
+import org.joml.Matrix4fc;
+import honeydusk.visuals.SunShadows;
+
+public final class DrawGroups {
+    private static final ChunkSectionLayer[] LAYERS = ChunkSectionLayer.values();
+
+    public record Group(GpuBuffer vertex, GpuBuffer index, IndexType type, List<IndexedDraw> draws, boolean far) {}
+
+    private DrawGroups() {}
+
+    public static ChunkSectionsToRender sections(ChunkRenderDispatcher dispatcher, List<ChunkRenderDispatcher.RenderChunk> visible, Matrix4fc modelView,
+                                                 TextureManager textures) {
+        var groups = groups();
+        var sections = new ArrayList<ChunkSectionInfo>();
+        int largest = TerrainBatches.extract(dispatcher, visible, 0.0, true, sections, groups, Group::new);
+        return packed(sections, groups, largest, modelView, textures);
+    }
+
+    // the land that casts into the part of the sun's map being drawn
+    static ChunkSectionsToRender casters(ChunkRenderDispatcher dispatcher, Matrix4fc light, TextureManager textures) {
+        var groups = groups();
+        var sections = new ArrayList<ChunkSectionInfo>();
+        int largest = TerrainBatches.casters(dispatcher, SunShadows.casting(), SunShadows.light(0), SunShadows.light(1), SunShadows.light(2), sections, groups, Group::new);
+        return packed(sections, groups, largest, light, textures);
+    }
+
+    static void draw(ChunkSectionsToRender land, RenderPass pass, ChunkSectionLayer layer, RenderPipeline pipeline) {
+        var indices = honeydusk.gpu.Gpu.sequential(VertexFormat.Mode.QUADS);
+        var index = land.maxIndicesRequired() == 0 ? null : indices.getBuffer(land.maxIndicesRequired());
+        var type = land.maxIndicesRequired() == 0 ? null : indices.type();
+        pass.bindTexture("Sampler0", land.textureView(), honeydusk.gpu.Gpu.samplers().getClampToEdge(FilterMode.NEAREST));
+        pass.setPipeline(pipeline);
+        var draws = land.drawsPerLayer().get(layer);
+        if (!draws.isEmpty()) pass.drawMultipleIndexed(draws, index, type, List.of("ChunkSection"), land.chunkSectionInfos());
+    }
+
+    private static EnumMap<ChunkSectionLayer, List<Group>> groups() {
+        var groups = new EnumMap<ChunkSectionLayer, List<Group>>(ChunkSectionLayer.class);
+        for (var layer : LAYERS) groups.put(layer, new ArrayList<>());
+        return groups;
+    }
+
+    private static ChunkSectionsToRender packed(List<ChunkSectionInfo> sections, EnumMap<ChunkSectionLayer, List<Group>> groups, int largest, Matrix4fc modelView,
+                                                TextureManager textures) {
+        var atlas = honeydusk.gpu.Gpu.texture(textures.getTexture(TextureAtlas.LOCATION_BLOCKS).getId());
+        int wide = atlas.getWidth(0), tall = atlas.getHeight(0);
+        var uniforms = honeydusk.gpu.Gpu.dynamicUniforms().writeChunkSections(sections, modelView, wide, tall);
+        var perLayer = new EnumMap<ChunkSectionLayer, List<RenderPass.Draw<GpuBufferSlice[]>>>(ChunkSectionLayer.class);
+        for (var layer : LAYERS) {
+            var made = groups.get(layer);
+            // the game draws a translucent list from its far end
+            perLayer.put(layer, made.isEmpty() ? List.of() : new SectionRuns(made, false));
+        }
+        return new ChunkSectionsToRender(atlas, perLayer, largest, uniforms);
+    }
+}

@@ -1,34 +1,86 @@
 plugins {
+    id 'java'
     id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+    id 'org.spongepowered.mixin' version '0.7.38'
 }
-version = "${project.mod_version}+mc1.20.1"
+
+// the sources shared with the Fabric build stand one folder up
+version = "${project.mod_version}+mc${project.minecraft_version}"
 group = 'honeydusk'
 base { archivesName = 'honeydusk-forge' }
+
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
 sourceSets.main {
-    java.srcDirs = ['../src/main/java']
-    resources.srcDirs = ['../src/main/resources']
+    java {
+        srcDirs = ['../src/main/java', 'src/forge/java']
+        exclude 'honeydusk/fabric/**'
+    }
+    resources {
+        srcDirs = ['../src/main/resources', 'src/forge/resources']
+        exclude 'fabric.mod.json'
+        exclude 'META-INF/neoforge.mods.toml'
+        exclude 'honeydusk.accesswidener'
+    }
 }
-sourceSets.each {
-    def dir = layout.buildDirectory.dir("sourcesSets/$it.name")
-    it.output.resourcesDir = dir
-    it.java.destinationDirectory = dir
-}
+
 minecraft {
     mappings channel: 'official', version: '1.20.1'
+    accessTransformer = file('src/forge/resources/META-INF/accesstransformer.cfg')
     copyIdeResources = true
+
     runs {
         client {
             workingDirectory project.file('run')
+            property 'honeydusk.audit', project.findProperty('audit') ?: 'false'
+            property 'honeydusk.audit.exit', project.findProperty('audit') ?: 'false'
+            property 'honeydusk.shot', project.findProperty('shot') ?: '0'
+            property 'honeydusk.shot.time', project.findProperty('time') ?: '-1'
+            property 'honeydusk.shot.commands', project.findProperty('commands') ?: ''
+            property 'honeydusk.shot.count', project.findProperty('count') ?: '1'
+            property 'honeydusk.shot.hidden', project.findProperty('hidden') ?: 'false'
+            property 'honeydusk.shot.make', project.findProperty('make') ?: ''
+            property 'honeydusk.shot.title', project.findProperty('title') ?: '0'
+            property 'honeydusk.bench.ab', project.findProperty('ab') ?: ''
+            property 'honeydusk.bench.rounds', project.findProperty('rounds') ?: '10'
+            if (project.findProperty('jvm')) project.findProperty('jvm').toString().trim().split(' (?=-D)').each { jvmArg it }
+            args '--width', '854', '--height', '480'
+            if (project.findProperty('world')) args '--quickPlaySingleplayer', project.findProperty('world')
             mods { honeydusk { source sourceSets.main } }
         }
     }
 }
-repositories { mavenCentral() }
-dependencies { minecraft "net.minecraftforge:forge:1.20.1-${project.forge_version}" }
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://repo.spongepowered.org/repository/maven-public/' }
+}
+
+dependencies {
+    minecraft "net.minecraftforge:forge:${project.minecraft_version}-${project.forge_version}"
+
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+
+    // Forge 1.20.1 does not ship MixinExtras; it is jar-in-jar'd like the upstream mods do
+    compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:${project.mixinextras_version}"))
+    implementation(jarJar("io.github.llamalad7:mixinextras-forge:${project.mixinextras_version}")) {
+        jarJar.ranged(it, "[${project.mixinextras_version},)")
+    }
+}
+
+mixin {
+    add sourceSets.main, 'honeydusk.refmap.json'
+    config 'honeydusk.mixins.json'
+    config 'honeydusk.forge.mixins.json'
+}
+
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
     options.release = 17
 }
-jar { archiveClassifier = '' }
+
+jar {
+    archiveClassifier = ''
+    manifest { attributes 'MixinConfigs': 'honeydusk.mixins.json,honeydusk.forge.mixins.json' }
+}
 jar.finalizedBy('reobfJar')

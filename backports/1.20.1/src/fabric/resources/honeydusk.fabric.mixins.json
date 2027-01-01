@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "refmap": "honeydusk.refmap.json",
+  "package": "honeydusk.mixin",
+  "plugin": "honeydusk.Mixins",
+  "compatibilityLevel": "JAVA_17",
+  "client": [
+    "BlockColorsAccess",
+    "FluidRendererMixin",
+    "TooltipPeekMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

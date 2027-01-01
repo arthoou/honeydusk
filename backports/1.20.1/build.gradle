@@ -1,0 +1,55 @@
+plugins {
+    id 'fabric-loom' version "${loom_version}"
+}
+
+version = "${project.mod_version}+mc${project.minecraft_version}"
+group = 'honeydusk'
+base { archivesName = 'honeydusk' }
+
+repositories { mavenCentral() }
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+}
+
+sourceSets.main {
+    java { srcDir 'src/fabric/java' }
+    resources { srcDir 'src/fabric/resources' }
+}
+
+loom {
+    accessWidenerPath = file("src/main/resources/honeydusk.accesswidener")
+    runs {
+        client {
+            vmArgs '-Dhoneydusk.audit=' + (project.findProperty('audit') ?: 'false'), '-Dhoneydusk.audit.exit=' + (project.findProperty('audit') ?: 'false'),
+                    '-Dmixin.debug.verbose=false', '-Dmixin.checks.interfaces=true', '-Dhoneydusk.shot=' + (project.findProperty('shot') ?: '0'),
+                    '-Dhoneydusk.shot.time=' + (project.findProperty('time') ?: '-1'), '-Dhoneydusk.shot.count=' + (project.findProperty('count') ?: '1'), '-Dhoneydusk.shot.hidden=' + (project.findProperty('hidden') ?: 'false'), '-Dhoneydusk.shot.commands=' + (project.findProperty('commands') ?: ''), '-Dhoneydusk.shot.make=' + (project.findProperty('make') ?: ''), '-Dhoneydusk.shot.title=' + (project.findProperty('title') ?: '0'), '-Dhoneydusk.bench.ab=' + (project.findProperty('ab') ?: ''), '-Dhoneydusk.bench.rounds=' + (project.findProperty('rounds') ?: '10')
+            if (project.findProperty('jvm')) vmArgs project.findProperty('jvm').toString().trim().split(' (?=-D)')
+            if (project.findProperty('world')) programArgs '--quickPlaySingleplayer', project.findProperty('world')
+        }
+    }
+    mixin {
+        useLegacyMixinAp = true
+        defaultRefmapName = 'honeydusk.refmap.json'
+    }
+}
+
+java { toolchain.languageVersion = JavaLanguageVersion.of(21) }
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+    options.compilerArgs << '-Xmaxerrs' << '5000'
+}
+
+// the NeoForge description stays out of the Fabric jar
+processResources { exclude 'META-INF/neoforge.mods.toml' }
+
+// the built jar as a launcher runs it: intermediary names, the remapped jar, Java 17 (./gradlew prodClient)
+tasks.register('prodClient', net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
+    // -Paudit=true applies every mixin of the built jar and exits
+    if (project.findProperty('audit')) jvmArgs.addAll('-Dhoneydusk.audit=true', '-Dhoneydusk.audit.exit=true', '-Dmixin.debug.injectors=true')
+}
