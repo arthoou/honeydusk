@@ -1,0 +1,82 @@
+name: Backports
+
+# builds every backport jar and puts them on a release
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag
+        default: 1.2.1-backports
+        required: true
+  push:
+    tags:
+      - '*-backports'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: fabric-1.20.1, dir: backports/1.20.1, jar: build/libs/honeydusk-1.2.1+mc1.20.1.jar, out: honeydusk-fabric-1.2.1+mc1.20.1.jar }
+          - { name: forge-1.20.1, dir: backports/1.20.1/forge, jar: build/libs/honeydusk-forge-1.2.1+mc1.20.1-all.jar, out: honeydusk-forge-1.2.1+mc1.20.1.jar }
+          - { name: fabric-1.21.1, dir: backports/1.21.1, jar: build/libs/honeydusk-1.2.1+mc1.21.1.jar, out: honeydusk-fabric-1.2.1+mc1.21.1.jar }
+          - { name: neoforge-1.21.1, dir: backports/1.21.1/neoforge, jar: build/libs/honeydusk-neoforge-1.2.1+mc1.21.1.jar, out: honeydusk-neoforge-1.2.1+mc1.21.1.jar }
+          - { name: fabric-1.21.11, dir: backports/1.21.11, jar: build/libs/honeydusk-1.2.1+mc1.21.11.jar, out: honeydusk-fabric-1.2.1+mc1.21.11.jar }
+          - { name: neoforge-1.21.11, dir: backports/1.21.11/neoforge, jar: build/libs/honeydusk-neoforge-1.2.1+mc1.21.11.jar, out: honeydusk-neoforge-1.2.1+mc1.21.11.jar }
+          - { name: forge-1.21.11, dir: backports/1.21.11/forge, jar: build/libs/honeydusk-forge-1.2.1+mc1.21.11.jar, out: honeydusk-forge-1.2.1+mc1.21.11.jar }
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            21
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build
+        working-directory: ${{ matrix.dir }}
+        run: ./gradlew build -x test --no-daemon -Porg.gradle.java.installations.fromEnv=JAVA_HOME_17_X64,JAVA_HOME_21_X64
+      - name: Name the jar
+        run: mkdir -p out && cp "${{ matrix.dir }}/${{ matrix.jar }}" "out/${{ matrix.out }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: out/${{ matrix.out }}
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: jars
+          merge-multiple: true
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          cat > notes.md <<'EOF'
+          Unofficial backports of Honeydusk 1.2.1 by arthou. Honeydusk is made by Exocutor: https://github.com/exocutor/honeydusk
+
+          - `honeydusk-fabric-1.2.1+mc1.21.11.jar`, `honeydusk-neoforge-1.2.1+mc1.21.11.jar`, `honeydusk-forge-1.2.1+mc1.21.11.jar` are for 1.21.11
+          - `honeydusk-fabric-1.2.1+mc1.21.1.jar`, `honeydusk-neoforge-1.2.1+mc1.21.1.jar` are for 1.21.1
+          - `honeydusk-fabric-1.2.1+mc1.20.1.jar`, `honeydusk-forge-1.2.1+mc1.20.1.jar` are for 1.20.1
+
+          Each jar is for the loader in its name. Shader packs are not in the backports.
+          Something broken in a backport? Open an issue here, not on the original project.
+          EOF
+          sed -i 's/^          //' notes.md
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" jars/*.jar --clobber
+            gh release edit "$TAG" --notes-file notes.md
+          else
+            gh release create "$TAG" jars/*.jar --target "$GITHUB_SHA" --title "Honeydusk 1.2.1 backports" --notes-file notes.md
+          fi
