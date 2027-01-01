@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "honeydusk",
+  "version": "1.2.1+mc1.21.1",
+  "name": "Honeydusk",
+  "description": "A faster terrain renderer and Sweet Visuals for Minecraft: biome atmosphere, layered clouds, a rich night sky, lively water, coloured light and shaders, each with its own switch.",
+  "license": "LGPL-3.0-only",
+  "icon": "honeydusk.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "honeydusk.fabric.HoneyduskFabric"
+    ]
+  },
+  "accessWidener": "honeydusk.accesswidener",
+  "mixins": [
+    "honeydusk.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "1.21.1",
+    "java": ">=21"
+  },
+  "custom": {
+    "sodium:options": {
+      "mixin.features.render.world.clouds": false
+    }
+  }
+}

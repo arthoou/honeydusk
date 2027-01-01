@@ -9,7 +9,7 @@
 </p>
 
 > This fork adds unofficial backports of Honeydusk 1.2.1 to Minecraft 1.21.11 and 1.21.1, on Fabric, NeoForge and
-> Forge. They have no connection to Exocutor. If something breaks on these versions, open an
+> Forge, and an early one to 1.20.1 on Forge. They have no connection to Exocutor. If something breaks on these versions, open an
 > [issue in this fork](https://github.com/arthoou/honeydusk/issues), not on the original project. Everything about the backports is under [Backports](#backports).
 
 <p align="center"><a href="https://youtu.be/HzcXd_G2Jro"><img src="docs/trailer.jpg" width="1000" alt="Watch the trailer of Honeydusk 1.2 on YouTube"></a></p>
@@ -122,7 +122,11 @@ your graphics card.
 |---|---|---|---|
 | 1.21.11 | ✓ | ✓ | ✓ |
 | 1.21.1 | ✓ | ✓ | |
-| 1.20.1 and older | coming | coming | coming |
+| 1.20.1 | | | early |
+| 1.19.2 and older | coming | coming | coming |
+
+1.20.1 on Forge is an early port. It has the sun glow, the layered clouds and the four looks that control them. The
+land renderer, sun shadows, water and the post effects are not in it yet, and its speed has not been measured.
 
 The same renderer, the same effects, the same four looks and the same menu as Honeydusk 1.2.1. The jar for each loader
 has it in its name, as in `honeydusk-neoforge-1.2.1+mc1.21.1.jar`.
@@ -190,7 +194,7 @@ cd backports/1.21.1
 cd neoforge && ./gradlew build    # NeoForge, in neoforge/build/libs
 ```
 
-1.21.11 works the same way and also has a `forge` folder. The `port` folders hold the scripts that turned the 26.x
+1.21.11 works the same way and also has a `forge` folder. 1.20.1 is built in `backports/1.20.1/forge` with JDK 17. The `port` folders hold the scripts that turned the 26.x
 sources into each version.
 
 <p align="center"><img src="docs/art/head-licence.png" width="760" alt="Licence"></p>
