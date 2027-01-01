@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/backports/banner.png" width="1000" alt="Honeydusk. A faster renderer. A sweeter world. Minecraft 1.21.1 - 1.21.11, Fabric + NeoForge + Forge"></p>
+<p align="center"><img src="docs/backports/banner.png" width="1000" alt="Honeydusk. A faster renderer. A sweeter world. Minecraft 1.20.1 - 1.21.11, Fabric + NeoForge + Forge"></p>
 
 <p align="center">
   <b>A renderer for Minecraft that outruns Sodium, with more than eighty visual effects on top.</b>
@@ -9,8 +9,8 @@
 </p>
 
 > This fork adds unofficial backports of Honeydusk 1.2.1 to Minecraft 1.21.11 and 1.21.1, on Fabric, NeoForge and
-> Forge. They have no connection to Exocutor. If something breaks on these versions, open an issue in this fork, not on
-> the original project. Everything about the backports is under [Backports](#backports).
+> Forge. They have no connection to Exocutor. If something breaks on these versions, open an
+> [issue in this fork](https://github.com/arthoou/honeydusk/issues), not on the original project. Everything about the backports is under [Backports](#backports).
 
 <p align="center"><a href="https://youtu.be/HzcXd_G2Jro"><img src="docs/trailer.jpg" width="1000" alt="Watch the trailer of Honeydusk 1.2 on YouTube"></a></p>
 
@@ -127,25 +127,10 @@ your graphics card.
 The same renderer, the same effects, the same four looks and the same menu as Honeydusk 1.2.1. The jar for each loader
 has it in its name, as in `honeydusk-neoforge-1.2.1+mc1.21.1.jar`.
 
-Minecraft without mods against Honeydusk on each look. Same PC, same world, same spot, noon, clear sky. Every number is
-the average of three 20-second runs on Radeon integrated graphics.
+<p align="center"><img src="docs/backports/chart-backports.png" width="1000" alt="Frames per second on Radeon integrated graphics. 1.21.1: Minecraft 247, Speed 384, Balanced 378, Pretty 332, Cinema 248. 1.21.11: Minecraft 241, Speed 373, Balanced 308, Pretty 312, Cinema 217"></p>
 
-| 1.21.1 | Frames per second | vs Minecraft |
-|---|---:|---:|
-| Minecraft | 247 | |
-| Honeydusk, Speed | 384 | +56% |
-| Honeydusk, Balanced | 378 | +53% |
-| Honeydusk, Pretty | 332 | +35% |
-| Honeydusk, Cinema | 248 | same |
-
-| 1.21.11 | Frames per second | vs Minecraft |
-|---|---:|---:|
-| Minecraft | 241 | |
-| Honeydusk, Speed | 373 | +55% |
-| Honeydusk, Balanced | 308 | +28% |
-| Honeydusk, Pretty | 312 | +30% |
-| Honeydusk, Cinema | 217 | -10% |
-
+Minecraft without mods against Honeydusk on each look, same PC, same world, same spot, noon, clear sky. Every number is
+the average of three 20-second runs. Three of the four looks make the game prettier and faster at the same time.
 The whole measurement is in [backports/PERFORMANCE.md](backports/PERFORMANCE.md).
 
 <p align="center"><img src="docs/backports/divider-how-it-works.png" width="760" alt="How the backports work"></p>
@@ -163,6 +148,9 @@ measured against Minecraft without mods.
 
 A few things depend on the game itself. The flashes in the End sky only exist from 1.21.9, so on 1.21.1 they only show
 when called by command. Shader packs are not in the backports.
+
+Something broken in a backport? Open an [issue here](https://github.com/arthoou/honeydusk/issues). For the
+official versions, go to the [original project](https://github.com/exocutor/honeydusk/issues).
 
 <a id="install"></a>
 

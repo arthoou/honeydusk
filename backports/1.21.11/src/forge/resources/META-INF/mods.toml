@@ -2,10 +2,13 @@ modLoader = "javafml"
 loaderVersion = "[61,)"
 license = "LGPL-3.0-only"
 
+issueTrackerURL = "https://github.com/arthoou/honeydusk/issues"
+
 [[mods]]
 modId = "honeydusk"
 version = "1.2.1+mc1.21.11"
 displayName = "Honeydusk"
+displayURL = "https://github.com/arthoou/honeydusk"
 logoFile = "honeydusk.png"
 displayTest = "IGNORE_ALL_VERSION"
 description = "A faster terrain renderer and Sweet Visuals for Minecraft: biome atmosphere, layered clouds, a rich night sky, lively water, coloured light and shaders, each with its own switch."
