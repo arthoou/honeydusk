@@ -1,0 +1,2 @@
+Manifest-Version: 1.0
+MixinConfigs: honeydusk.mixins.json,honeydusk.forge.mixins.json

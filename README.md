@@ -1,12 +1,16 @@
-<p align="center"><img src="docs/art/banner.png" width="1000" alt="Honeydusk. A faster renderer. A sweeter world."></p>
+<p align="center"><img src="docs/backports/banner.png" width="1000" alt="Honeydusk. A faster renderer. A sweeter world. Minecraft 1.21.1 - 1.21.11, Fabric + NeoForge + Forge"></p>
 
 <p align="center">
   <b>A renderer for Minecraft that outruns Sodium, with more than eighty visual effects on top.</b>
 </p>
 
 <p align="center">
-  <a href="https://github.com/exocutor/honeydusk/releases">Download</a> · <a href="#install">Install</a>
+  <a href="https://github.com/exocutor/honeydusk/releases">Download</a> · <a href="#install">Install</a> · <a href="#backports">Backports</a>
 </p>
+
+> This fork adds unofficial backports of Honeydusk 1.2.1 to Minecraft 1.21.11 and 1.21.1, on Fabric, NeoForge and
+> Forge. They have no connection to Exocutor. If something breaks on these versions, open an issue in this fork, not on
+> the original project. Everything about the backports is under [Backports](#backports).
 
 <p align="center"><a href="https://youtu.be/HzcXd_G2Jro"><img src="docs/trailer.jpg" width="1000" alt="Watch the trailer of Honeydusk 1.2 on YouTube"></a></p>
 
@@ -110,6 +114,56 @@ has nothing to do with it, so report trouble with packs here.
 Packs are made by other people and are not part of Sweet Visuals. How many frames one eats depends on the pack and on
 your graphics card.
 
+<a id="backports"></a>
+
+<p align="center"><img src="docs/backports/divider-backports.png" width="760" alt="Backports"></p>
+
+| | Fabric | NeoForge | Forge |
+|---|---|---|---|
+| 1.21.11 | ✓ | ✓ | ✓ |
+| 1.21.1 | ✓ | ✓ | |
+| 1.20.1 and older | coming | coming | coming |
+
+The same renderer, the same effects, the same four looks and the same menu as Honeydusk 1.2.1. The jar for each loader
+has it in its name, as in `honeydusk-neoforge-1.2.1+mc1.21.1.jar`.
+
+Minecraft without mods against Honeydusk on each look. Same PC, same world, same spot, noon, clear sky. Every number is
+the average of three 20-second runs on Radeon integrated graphics.
+
+| 1.21.1 | Frames per second | vs Minecraft |
+|---|---:|---:|
+| Minecraft | 247 | |
+| Honeydusk, Speed | 384 | +56% |
+| Honeydusk, Balanced | 378 | +53% |
+| Honeydusk, Pretty | 332 | +35% |
+| Honeydusk, Cinema | 248 | same |
+
+| 1.21.11 | Frames per second | vs Minecraft |
+|---|---:|---:|
+| Minecraft | 241 | |
+| Honeydusk, Speed | 373 | +55% |
+| Honeydusk, Balanced | 308 | +28% |
+| Honeydusk, Pretty | 312 | +30% |
+| Honeydusk, Cinema | 217 | -10% |
+
+The whole measurement is in [backports/PERFORMANCE.md](backports/PERFORMANCE.md).
+
+<p align="center"><img src="docs/backports/divider-how-it-works.png" width="760" alt="How the backports work"></p>
+
+Honeydusk is written for the way Minecraft draws since 1.21.5. Older versions draw in a different way, so a backport is
+more than changing a version number.
+
+The Honeydusk code is the same as in 1.2.1. What an older version is missing was written again. On 1.21.1 that means the
+whole drawing layer of the newer game: buffers, textures, pipelines and render passes, rebuilt on OpenGL so Honeydusk runs
+on it as it does on 26.x. Every place where the mod hooks into the game was found again in that version's code, because
+names and paths change from one version to the next.
+
+Then every version was checked against the original in the same world and the same spot, picture against picture, and
+measured against Minecraft without mods.
+
+A few things depend on the game itself. The flashes in the End sky only exist from 1.21.9, so on 1.21.1 they only show
+when called by command. Shader packs are not in the backports.
+
 <a id="install"></a>
 
 <p align="center"><img src="docs/art/head-install.png" width="760" alt="Installing"></p>
@@ -140,6 +194,17 @@ GAME_VERSION=26.2 ... ./build.sh
 
 The sources are written for 26.4.1, and the folders in `versions/` adapt them to the other versions. The head of `build.sh` has the details.
 
+The backports are their own Gradle projects in `backports/` and need JDK 21:
+
+```sh
+cd backports/1.21.1
+./gradlew build                   # Fabric, in build/libs
+cd neoforge && ./gradlew build    # NeoForge, in neoforge/build/libs
+```
+
+1.21.11 works the same way and also has a `forge` folder. The `port` folders hold the scripts that turned the 26.x
+sources into each version.
+
 <p align="center"><img src="docs/art/head-licence.png" width="760" alt="Licence"></p>
 
 <p align="center">
@@ -154,4 +219,6 @@ The sources are written for 26.4.1, and the folders in `versions/` adapt them to
   the library that translates their GLSL and some of the code around it were rewritten with it.</sub>
 </p>
 
-<p align="center"><sub>Made by Exocutor</sub></p>
+<p align="center"><sub>AI was used as an aid in making the backports to 1.21.11 and 1.21.1.</sub></p>
+
+<p align="center"><sub>Made by Exocutor · Backports by <a href="https://github.com/arthoou">arthou</a></sub></p>

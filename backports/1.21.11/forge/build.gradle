@@ -1,0 +1,63 @@
+plugins {
+    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+}
+
+// the sources shared with the Fabric and NeoForge builds stand one folder up
+version = "${project.mod_version}+mc1.21.11"
+group = 'honeydusk'
+base { archivesName = 'honeydusk-forge' }
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+sourceSets.main {
+    java {
+        srcDirs = ['../src/main/java', '../src/forge/java']
+        exclude 'honeydusk/fabric/**'
+    }
+    resources {
+        srcDirs = ['../src/main/resources', '../src/forge/resources']
+        exclude 'fabric.mod.json', 'META-INF/neoforge.mods.toml'
+    }
+}
+
+// Forge finds a mod in development by one folder, so the classes and the resources go to the same one, as in the Forge MDK
+sourceSets.each {
+    def dir = layout.buildDirectory.dir("sourcesSets/$it.name")
+    it.output.resourcesDir = dir
+    it.java.destinationDirectory = dir
+}
+
+minecraft {
+    mappings channel: 'official', version: '1.21.11'
+    copyIdeResources = true
+    runs {
+        client {
+            workingDirectory project.file('run')
+            property 'honeydusk.audit', project.findProperty('audit') ?: 'false'
+            property 'honeydusk.audit.exit', project.findProperty('audit') ?: 'false'
+            property 'honeydusk.shot', project.findProperty('shot') ?: '0'
+            property 'honeydusk.shot.time', project.findProperty('time') ?: '-1'
+            property 'honeydusk.shot.commands', project.findProperty('commands') ?: ''
+            if (project.findProperty('world')) args '--quickPlaySingleplayer', project.findProperty('world')
+            mods { honeydusk { source sourceSets.main } }
+        }
+    }
+}
+
+repositories { mavenCentral() }
+
+dependencies {
+    minecraft "net.minecraftforge:forge:1.21.11-${project.forge_version}"
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+// Forge 1.21.11 runs on official names, so the plain jar is the release
+jar {
+    archiveClassifier = ''
+    exclude 'META-INF/MANIFEST.MF'
+    manifest { attributes('MixinConfigs': 'honeydusk.mixins.json,honeydusk.forge.mixins.json') }
+}

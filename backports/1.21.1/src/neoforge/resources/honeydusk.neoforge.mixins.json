@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "honeydusk.mixin.neoforge",
+  "plugin": "honeydusk.Mixins",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "BlockColorsNeoForgeMixin",
+    "FluidRendererNeoForgeMixin",
+    "LayerEventsNeoForgeMixin",
+    "SectionCompilerNeoForgeMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
