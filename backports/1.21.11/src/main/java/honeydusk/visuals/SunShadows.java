@@ -59,7 +59,12 @@ public final class SunShadows {
 
         float depth() { return 2.0f * half + ABOVE; }
 
-        void aim(float turn, boolean moon, Vec3 camera, float reach, int size) {
+        // before: the map shown until now. the grid of the new one is turned about the camera, so that the land keeps its place
+        // between the texels: laid out from the middle of the world it fell elsewhere at every step of a low sun, and the
+        // edges of all shadows trembled, the more the farther from there
+        void aim(float turn, boolean moon, Vec3 camera, float reach, int size, Map before) {
+            boolean follows = before.drawn && before.moon == moon && before.reach == reach;
+            double placeRight = follows ? along(before.right, camera) - before.middleRight : 0.0, placeUp = follows ? along(before.up, camera) - before.middleUp : 0.0;
             this.turn = turn;
             this.moon = moon;
             this.reach = reach;
@@ -71,8 +76,13 @@ public final class SunShadows {
             set(right, 0.0, -sin, cos);
             set(up, light[1] * right[2] - light[2] * right[1], light[2] * right[0] - light[0] * right[2], light[0] * right[1] - light[1] * right[0]);
             double texel = 2.0 * half / size, cell = Math.ceil(CELL / texel) * texel;
-            middleRight = Math.round(along(right, camera) / cell) * cell;
-            middleUp = Math.round(along(up, camera) / cell) * cell;
+            if (follows) {
+                middleRight = along(right, camera) - (placeRight - Math.round(placeRight / cell) * cell);
+                middleUp = along(up, camera) - (placeUp - Math.round(placeUp / cell) * cell);
+            } else {
+                middleRight = Math.round(along(right, camera) / cell) * cell;
+                middleUp = Math.round(along(up, camera) / cell) * cell;
+            }
             middleLight = Math.round(along(light, camera) / CELL) * CELL;
         }
 
@@ -223,6 +233,8 @@ public final class SunShadows {
         float high = Math.abs(Mth.cos(sky.sunAngle)), step = high > 0.7f ? STEP : high > 0.45f ? STEP * 0.5f : STEP * 0.25f;
         float turn = Math.round(sky.sunAngle / step) * step;
         var shown = MAPS[front];
+        // the server sets the clock now and then by a tick: the sun is not followed back and forth over the edge of a step
+        if (shown.drawn && shown.moon == moon && Math.abs(sky.sunAngle - shown.turn) < step * 0.75f) turn = shown.turn;
         if (bodiesDue && shown.drawn) {
             bodiesDue = false;
             BodyShadows.draw(level, state.cameraRenderState);
@@ -235,7 +247,7 @@ public final class SunShadows {
                 startedAt = now;
                 drawing = MAPS[1 - front];
                 drawing.drawn = false;
-                drawing.aim(turn, moon, camera, reach, size);
+                drawing.aim(turn, moon, camera, reach, size, shown);
                 gather(level);
                 part = 0;
                 parts = jump ? 1 : PARTS;

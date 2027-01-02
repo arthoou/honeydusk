@@ -22,13 +22,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: fabric-1.20.1, dir: backports/1.20.1, jar: build/libs/honeydusk-1.2.1+mc1.20.1.jar, out: honeydusk-fabric-1.2.1+mc1.20.1.jar }
-          - { name: forge-1.20.1, dir: backports/1.20.1/forge, jar: build/libs/honeydusk-forge-1.2.1+mc1.20.1-all.jar, out: honeydusk-forge-1.2.1+mc1.20.1.jar }
-          - { name: fabric-1.21.1, dir: backports/1.21.1, jar: build/libs/honeydusk-1.2.1+mc1.21.1.jar, out: honeydusk-fabric-1.2.1+mc1.21.1.jar }
-          - { name: neoforge-1.21.1, dir: backports/1.21.1/neoforge, jar: build/libs/honeydusk-neoforge-1.2.1+mc1.21.1.jar, out: honeydusk-neoforge-1.2.1+mc1.21.1.jar }
-          - { name: fabric-1.21.11, dir: backports/1.21.11, jar: build/libs/honeydusk-1.2.1+mc1.21.11.jar, out: honeydusk-fabric-1.2.1+mc1.21.11.jar }
-          - { name: neoforge-1.21.11, dir: backports/1.21.11/neoforge, jar: build/libs/honeydusk-neoforge-1.2.1+mc1.21.11.jar, out: honeydusk-neoforge-1.2.1+mc1.21.11.jar }
-          - { name: forge-1.21.11, dir: backports/1.21.11/forge, jar: build/libs/honeydusk-forge-1.2.1+mc1.21.11.jar, out: honeydusk-forge-1.2.1+mc1.21.11.jar }
+          - { name: fabric-1.20.1, dir: backports/1.20.1, jar: build/libs/honeydusk-1.2.1.1+mc1.20.1.jar, out: honeydusk-fabric-1.2.1.1+mc1.20.1.jar }
+          - { name: forge-1.20.1, dir: backports/1.20.1/forge, jar: build/libs/honeydusk-forge-1.2.1.1+mc1.20.1-all.jar, out: honeydusk-forge-1.2.1.1+mc1.20.1.jar }
+          - { name: fabric-1.21.1, dir: backports/1.21.1, jar: build/libs/honeydusk-1.2.1.1+mc1.21.1.jar, out: honeydusk-fabric-1.2.1.1+mc1.21.1.jar }
+          - { name: neoforge-1.21.1, dir: backports/1.21.1/neoforge, jar: build/libs/honeydusk-neoforge-1.2.1.1+mc1.21.1.jar, out: honeydusk-neoforge-1.2.1.1+mc1.21.1.jar }
+          - { name: fabric-1.21.11, dir: backports/1.21.11, jar: build/libs/honeydusk-1.2.1.1+mc1.21.11.jar, out: honeydusk-fabric-1.2.1.1+mc1.21.11.jar }
+          - { name: neoforge-1.21.11, dir: backports/1.21.11/neoforge, jar: build/libs/honeydusk-neoforge-1.2.1.1+mc1.21.11.jar, out: honeydusk-neoforge-1.2.1.1+mc1.21.11.jar }
+          - { name: forge-1.21.11, dir: backports/1.21.11/forge, jar: build/libs/honeydusk-forge-1.2.1.1+mc1.21.11.jar, out: honeydusk-forge-1.2.1.1+mc1.21.11.jar }
     name: ${{ matrix.name }}
     steps:
       - uses: actions/checkout@v4
@@ -66,9 +66,14 @@ jobs:
           cat > notes.md <<'EOF'
           Unofficial backports of Honeydusk 1.2.1 by arthou. Honeydusk is made by Exocutor: https://github.com/exocutor/honeydusk
 
-          - `honeydusk-fabric-1.2.1+mc1.21.11.jar`, `honeydusk-neoforge-1.2.1+mc1.21.11.jar`, `honeydusk-forge-1.2.1+mc1.21.11.jar` are for 1.21.11
-          - `honeydusk-fabric-1.2.1+mc1.21.1.jar`, `honeydusk-neoforge-1.2.1+mc1.21.1.jar` are for 1.21.1
-          - `honeydusk-fabric-1.2.1+mc1.20.1.jar`, `honeydusk-forge-1.2.1+mc1.20.1.jar` are for 1.20.1
+          - `honeydusk-fabric-1.2.1.1+mc1.21.11.jar`, `honeydusk-neoforge-1.2.1.1+mc1.21.11.jar`, `honeydusk-forge-1.2.1.1+mc1.21.11.jar` are for 1.21.11
+          - `honeydusk-fabric-1.2.1.1+mc1.21.1.jar`, `honeydusk-neoforge-1.2.1.1+mc1.21.1.jar` are for 1.21.1
+          - `honeydusk-fabric-1.2.1.1+mc1.20.1.jar`, `honeydusk-forge-1.2.1.1+mc1.20.1.jar` are for 1.20.1
+
+          Fixed in 1.2.1.1:
+          - 1.20.1 and 1.21.1: speech bubbles of other mods (NEXEL) no longer show up twice when sun shadows are on
+          - 1.20.1 and 1.21.1: horse markings and villager clothes no longer vanish until the creature is hit
+          - all versions: shadows no longer tremble while the sun is low
 
           Each jar is for the loader in its name. Shader packs are not in the backports.
           Something broken in a backport? Open an issue here, not on the original project.
@@ -78,5 +83,5 @@ jobs:
             gh release upload "$TAG" jars/*.jar --clobber
             gh release edit "$TAG" --notes-file notes.md
           else
-            gh release create "$TAG" jars/*.jar --target "$GITHUB_SHA" --title "Honeydusk 1.2.1 backports" --notes-file notes.md
+            gh release create "$TAG" jars/*.jar --target "$GITHUB_SHA" --title "Honeydusk 1.2.1.1 backports" --notes-file notes.md
           fi

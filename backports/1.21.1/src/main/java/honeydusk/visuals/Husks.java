@@ -159,6 +159,7 @@ public final class Husks {
         BY_TYPE.clear();
         var dispatcher = game.getEntityRenderDispatcher();
         boolean shadows = game.options.entityShadows().get();
+        honeydusk.compat.Unseen.begin();
         try {
             // the creature as it stands right now, round its own feet
             game.options.entityShadows().set(false);
@@ -166,6 +167,7 @@ public final class Husks {
         } catch (RuntimeException failed) {
             return false;
         } finally {
+            honeydusk.compat.Unseen.end();
             game.options.entityShadows().set(shadows);
         }
         COATS.removeIf(coat -> coat.corners().size() < 32);

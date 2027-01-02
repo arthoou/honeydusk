@@ -126,7 +126,7 @@ your graphics card.
 | 1.19.2 and older | coming | coming | coming |
 
 The same renderer, the same effects, the same four looks and the same menu as Honeydusk 1.2.1. The jar for each loader
-has it in its name, as in `honeydusk-neoforge-1.2.1+mc1.21.1.jar`.
+has it in its name, as in `honeydusk-neoforge-1.2.1.1+mc1.21.1.jar`.
 
 <p align="center"><img src="docs/backports/chart-backports.png" width="1000" alt="Frames per second on Radeon integrated graphics. 1.20.1: Minecraft 271, Speed 448, Balanced 433, Pretty 376, Cinema 261. 1.21.1: Minecraft 247, Speed 384, Balanced 378, Pretty 332, Cinema 248. 1.21.11: Minecraft 241, Speed 373, Balanced 308, Pretty 312, Cinema 217"></p>
 

@@ -87,7 +87,7 @@ public final class BodyShadows {
 
         @Override public VertexConsumer setNormal(float x, float y, float z) { return this; }
     };
-    private static final VertexConsumer NOTHING = new VertexConsumer() {
+    public static final VertexConsumer NOTHING = new VertexConsumer() {
         @Override public VertexConsumer addVertex(float x, float y, float z) { return this; }
 
         @Override public VertexConsumer setColor(int red, int green, int blue, int alpha) { return this; }
@@ -134,6 +134,7 @@ public final class BodyShadows {
                 continue;
             }
             POSE.pushPose();
+            honeydusk.compat.Unseen.begin();
             try {
                 // the creature as the game draws it this frame, round the eye
                 var at = body.getPosition(partial);
@@ -141,6 +142,8 @@ public final class BodyShadows {
                         net.minecraft.client.renderer.LightTexture.FULL_BRIGHT);
             } catch (RuntimeException broken) {
                 if (BROKEN.add(body.getType())) Honeydusk.LOG.warn("{} casts no shadow", body.getType(), broken);
+            } finally {
+                honeydusk.compat.Unseen.end();
             }
             while (!POSE.clear()) POSE.popPose();
         }

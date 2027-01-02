@@ -6,7 +6,7 @@ issueTrackerURL = "https://github.com/arthoou/honeydusk/issues"
 
 [[mods]]
 modId = "honeydusk"
-version = "1.2.1+mc1.20.1"
+version = "1.2.1.1+mc1.20.1"
 displayName = "Honeydusk"
 displayURL = "https://github.com/arthoou/honeydusk"
 logoFile = "honeydusk.png"
@@ -16,13 +16,13 @@ description = "A faster terrain renderer and Sweet Visuals for Minecraft: biome 
 [[dependencies.honeydusk]]
 modId = "forge"
 mandatory = true
-versionRange = "[47,)"
+versionRange = "[47,48)"
 ordering = "NONE"
 side = "CLIENT"
 
 [[dependencies.honeydusk]]
 modId = "minecraft"
 mandatory = true
-versionRange = "[1.20.1,1.21)"
+versionRange = "[1.20.1]"
 ordering = "NONE"
 side = "CLIENT"

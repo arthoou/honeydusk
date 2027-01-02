@@ -132,6 +132,8 @@
     "SectionResultsMixin",
     "SortStateMixin",
     "SunMapMixin",
+    "UnseenDrawMixin",
+    "UnseenBufferMixin",
     "BlockShadeMixin",
     "RoundShadowMixin",
     "SkyLightChangeMixin",

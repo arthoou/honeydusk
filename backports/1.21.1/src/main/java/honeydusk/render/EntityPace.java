@@ -8,6 +8,8 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.ArrayList;
+import it.unimi.dsi.fastutil.objects.Reference2ObjectLinkedOpenHashMap;
+import java.util.Comparator;
 import java.util.IdentityHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -53,6 +55,8 @@ public final class EntityPace {
         final RenderType type;
         long memory;
         int room, end, held;
+        // the pools are drawn from the lowest layer up: a coat painted over a body of the same shape has to come after it
+        int layer;
         final Int2ObjectOpenHashMap<IntArrayList> spare = new Int2ObjectOpenHashMap<>();
 
         Pool(RenderType type) { this.type = type; }
@@ -126,8 +130,11 @@ public final class EntityPace {
     private static final Long2ObjectOpenHashMap<Kept> BLOCKS = new Long2ObjectOpenHashMap<>();
     private static final ArrayList<Kept> AGAIN = new ArrayList<>();
     private static final IdentityHashMap<RenderType, Pool> POOLS = new IdentityHashMap<>();
-    // what the creature being posed wrote, by material
-    private static final IdentityHashMap<RenderType, Taken> TAKING = new IdentityHashMap<>();
+    private static final ArrayList<Pool> LAYERS = new ArrayList<>();
+    private static final int MOST_LAYERS = 32;
+    private static boolean unsorted;
+    // what the creature being posed wrote, by material, in the order it was written
+    private static final Reference2ObjectLinkedOpenHashMap<RenderType, Taken> TAKING = new Reference2ObjectLinkedOpenHashMap<>();
     private static final ArrayList<Taken> SPARE = new ArrayList<>();
     private static boolean thick, stale, on;
     private static Kept taking;
@@ -311,6 +318,15 @@ public final class EntityPace {
                 }
                 filled = write(kept, filled, taken);
             }
+            int layer = 0;
+            for (int at = 0; at < filled; at++) {
+                Pool pool = kept.slots.get(at).pool;
+                if (pool.layer < layer) {
+                    pool.layer = layer;
+                    unsorted = true;
+                }
+                layer = Math.min(MOST_LAYERS, pool.layer + 1);
+            }
             while (kept.slots.size() > filled) kept.slots.remove(kept.slots.size() - 1).release();
             kept.checked = false;
             // the pose taken now is drawn from the pool with the kept ones, its shadow right away
@@ -366,7 +382,13 @@ public final class EntityPace {
             if (kept.shadowType != null && kept.shadow.count > 0) kept.shadow.drawInto(buffers.getBuffer(kept.shadowType), dx, dy, dz);
         }
         float dx = (float) (baseX - camX), dy = (float) (baseY - camY), dz = (float) (baseZ - camZ);
-        for (Pool pool : POOLS.values()) draw(pool, buffers, dx, dy, dz);
+        if (unsorted || LAYERS.size() != POOLS.size()) {
+            unsorted = false;
+            LAYERS.clear();
+            LAYERS.addAll(POOLS.values());
+            LAYERS.sort(Comparator.comparingInt(pool -> pool.layer));
+        }
+        for (Pool pool : LAYERS) draw(pool, buffers, dx, dy, dz);
         FrameStats.posesMade = made;
         FrameStats.posesKept = AGAIN.size();
         AGAIN.clear();
@@ -427,6 +449,7 @@ public final class EntityPace {
     private static void clear() {
         for (Pool pool : POOLS.values()) pool.close();
         POOLS.clear();
+        LAYERS.clear();
         AtRest.forget();
         CREATURES.clear();
         BLOCKS.clear();
